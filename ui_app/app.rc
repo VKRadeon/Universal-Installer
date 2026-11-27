@@ -1,0 +1,65 @@
+/*
+ * app.rc - resources of setup.exe: application icon, manifest, version info and
+ * the optional UnRAR64.dll payload.
+ *
+ * The icon is the real product icon from the project root, referenced
+ * relatively: windres resolves "../icon.ico" against its working directory, and
+ * build.bat therefore runs it from inside ui_app/.
+ *
+ * The DLL is embedded as RT_RCDATA when build.bat passes -DHAVE_UNRAR_DLL (it
+ * does so when third_party\winrar\UnRAR64.dll exists), which keeps a standalone
+ * setup.exe possible while still allowing a build without the binary.
+ * archive_engine/ae_embedded.c extracts it to %TEMP% and calls LoadLibraryW on
+ * the copy.
+ *
+ * Built with:
+ *   pushd ui_app && windres -I . -DHAVE_UNRAR_DLL app.rc ^
+ *       -O coff -o ..\build\app.res
+ */
+
+#include <windows.h>
+
+#include "resource.h"
+
+/* Explorer, task bar, Alt+Tab and the wizard window all use this icon. */
+IDI_APP_ICON ICON "../icon.ico"
+
+/*
+ * Self-contained payload: the archive engine loads UnRAR64.dll from %TEMP%
+ * after extracting it from this resource (archive_engine/ae_embedded.c).  The
+ * guard keeps the script valid for a build without third_party\.
+ */
+#ifdef HAVE_UNRAR_DLL
+IDR_DLL_UNRAR RCDATA "../third_party/winrar/UnRAR64.dll"
+#endif
+
+/* RT_MANIFEST = 24: comctl32 v6 + PerMonitorV2 DPI awareness. */
+1 24 "app.manifest"
+
+1 VERSIONINFO
+FILEVERSION    1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEFLAGSMASK  0x3fL
+FILEFLAGS      0x0L
+FILEOS         VOS_NT_WINDOWS32
+FILETYPE       VFT_APP
+FILESUBTYPE    VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "VKRadeon"
+            VALUE "FileDescription",  "Universal installer wizard"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "setup"
+            VALUE "OriginalFilename", "setup.exe"
+            VALUE "ProductName",      "Universal installer"
+            VALUE "ProductVersion",   "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
