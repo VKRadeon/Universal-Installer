@@ -42,14 +42,13 @@ No .NET, no Python, no console archivers: the only runtime dependency is
 | Component | Notes |
 | --- | --- |
 | MinGW-w64 (GCC + windres) | 64-bit target, tested with GCC 16.2.0 |
-| `third_party\winrar\unrar.h` | RARLAB UnRAR API header, needed at compile time |
-| `third_party\winrar\UnRAR64.dll` | x64 DLL, embedded into `setup.exe` |
 | PowerShell 5+ | optional, only for the scripts in `tools\` |
 
-`third_party\` is not part of the repository: download the UnRAR DLL/header from
-[RARLAB](https://www.rarlab.com/rar_add.htm) and place both files there. The
-UnRAR license allows free use and redistribution of the DLL but forbids
-reverse-engineering the RAR algorithm.
+Both `third_party\winrar\unrar.h` and `third_party\winrar\UnRAR64.dll` are already
+included in the repository, so the project builds out of the box. The UnRAR DLL
+is distributed under the free [RARLAB](https://www.rarlab.com/rar_add.htm)
+license, which allows free use and redistribution but forbids reverse-engineering
+the RAR algorithm.
 
 ## Building
 
@@ -368,9 +367,8 @@ administrator rights are only needed if you deliberately test the `HKLM` path.
 | --- | --- | --- |
 | `UnRAR64.dll` (x64) | [RARLAB UnRAR](https://www.rarlab.com/rar_add.htm) | the UnRAR license allows free use and distribution of the DLL but forbids reverse-engineering the RAR algorithm |
 
-Binaries are not part of the repository: `.gitignore` excludes `third_party\`.
-Download `UnRAR64.dll` and `unrar.h` from RARLAB and put both into
-`third_party\winrar\` before building.
+The repository already includes `UnRAR64.dll` and `unrar.h` in `third_party/winrar/`
+(distributed under the free RARLAB UnRAR license).
 
 
 
